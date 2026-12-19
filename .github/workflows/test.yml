@@ -1,0 +1,46 @@
+name: Test formulae
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Tap this checkout
+        run: |
+          taps="$(brew --repository)/Library/Taps/michaelcgood"
+          mkdir -p "$taps"
+          rm -rf "$taps/homebrew-tap"
+          ln -s "$GITHUB_WORKSPACE" "$taps/homebrew-tap"
+          brew trust --formula michaelcgood/tap/raivana
+
+      - name: Audit and style
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          brew audit --strict --online michaelcgood/tap/raivana
+          brew style michaelcgood/tap
+
+      - name: Install and test
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          brew install --build-from-source michaelcgood/tap/raivana
+          brew test michaelcgood/tap/raivana
+          raivana --version

@@ -1,0 +1,73 @@
+name: Bump raivana
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare with PyPI
+        id: check
+        run: |
+          latest=$(curl -fsSL https://pypi.org/pypi/raivana/json | python3 -c "import json,sys; print(json.load(sys.stdin)['info']['version'])")
+          current=$(sed -n 's/.*raivana-\([0-9][0-9.]*\)\.tar\.gz.*/\1/p' Formula/raivana.rb)
+          echo "latest=$latest current=$current"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          # brew update-python-resources only considers uploads older than a day: wait until the release is.
+          age=$(curl -fsSL "https://pypi.org/pypi/raivana/$latest/json" | python3 -c "import datetime as d,json,sys; t=json.load(sys.stdin)['urls'][0]['upload_time_iso_8601']; print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(t.replace('Z','+00:00'))).total_seconds()))")
+          if [ "$latest" != "$current" ] && [ "$age" -gt 90000 ]; then echo "bump=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Tap this checkout
+        if: steps.check.outputs.bump == 'true'
+        run: |
+          taps="$(brew --repository)/Library/Taps/michaelcgood"
+          mkdir -p "$taps"
+          ln -s "$GITHUB_WORKSPACE" "$taps/homebrew-tap"
+          brew trust --formula michaelcgood/tap/raivana
+
+      - name: Update the source and resources
+        if: steps.check.outputs.bump == 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.latest }}
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          read -r url sha < <(curl -fsSL "https://pypi.org/pypi/raivana/$VERSION/json" | python3 -c "import json,sys; u=[x for x in json.load(sys.stdin)['urls'] if x['packagetype']=='sdist'][0]; print(u['url'], u['digests']['sha256'])")
+          python3 - "$url" "$sha" <<'PY'
+          import re, sys
+          url, sha = sys.argv[1:]
+          p = "Formula/raivana.rb"
+          s = open(p).read()
+          s = re.sub(r'(\n  url ")[^"]+(")', lambda m: m.group(1) + url + m.group(2), s, count=1)
+          s = re.sub(r'(\n  sha256 ")[^"]+(")', lambda m: m.group(1) + sha + m.group(2), s, count=1)
+          open(p, "w").write(s)
+          PY
+          brew update-python-resources michaelcgood/tap/raivana
+
+      - name: Audit, install and test
+        if: steps.check.outputs.bump == 'true'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          brew audit --strict --online michaelcgood/tap/raivana
+          brew style michaelcgood/tap
+          brew install --build-from-source michaelcgood/tap/raivana
+          brew test michaelcgood/tap/raivana
+
+      - name: Commit
+        if: steps.check.outputs.bump == 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.latest }}
+        run: |
+          git config user.name "Michael Carl Good"
+          git config user.email "31810784+michaelcgood@users.noreply.github.com"
+          git add Formula/raivana.rb
+          git commit -m "raivana $VERSION"
+          git push
