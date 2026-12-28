@@ -3,8 +3,8 @@ class Raivana < Formula
 
   desc "Find and block lethal-trifecta tool calls in AI agents and MCP servers"
   homepage "https://github.com/michaelcgood/raivana"
-  url "https://files.pythonhosted.org/packages/66/ca/29d6845ecf36bfd6641111a023e4546d33ae8231e5fffbfd2ab6489215f4/raivana-0.3.3.tar.gz"
-  sha256 "12505d7a13b99fab32fce944a069c5b7d1642d1cadd49596380bcc30865c2343"
+  url "https://files.pythonhosted.org/packages/9f/ce/afee5b410fd453d44717505afccacf490d29958f53782e91b54598916a23/raivana-0.3.16.tar.gz"
+  sha256 "b41f6197f0ead3b7c84db82ed3f2608ec9edf11534ccf640ceae388d6a0f11c7"
   license "Apache-2.0"
 
   depends_on "libyaml"
@@ -29,8 +29,8 @@ class Raivana < Formula
   end
 
   resource "pygments" do
-    url "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz"
-    sha256 "610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c"
+    url "https://files.pythonhosted.org/packages/79/ed/5d12f19e8ad5e6a2ba0e1e10cdb1de6ee77a266065dc893645412aeb82bc/pygments-2.21.1.tar.gz"
+    sha256 "53c6f74de0141a082ac434e208b3f467b4698804b75b40e5e1570f331b04243d"
   end
 
   resource "pyyaml" do
