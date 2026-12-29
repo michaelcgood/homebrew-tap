@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write  
 
 jobs:
   bump:
@@ -71,3 +72,13 @@ jobs:
           git add Formula/raivana.rb
           git commit -m "raivana $VERSION"
           git push
+
+      # Pushes made with GITHUB_TOKEN do not trigger the push workflow, so
+      # the formula test never ran for bot bumps (e.g. 0.3.16). Dispatching
+      # is the exception: workflow_dispatch runs even with GITHUB_TOKEN.
+      - name: Dispatch formula test for the bumped version
+        if: steps.check.outputs.bump == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run test.yml --ref main
