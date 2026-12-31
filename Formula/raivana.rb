@@ -3,8 +3,8 @@ class Raivana < Formula
 
   desc "Find and block lethal-trifecta tool calls in AI agents and MCP servers"
   homepage "https://github.com/michaelcgood/raivana"
-  url "https://files.pythonhosted.org/packages/41/95/feae72061660b2feba0ca13c8f8b30df30dfc02846d8fd8759907c5e3750/raivana-0.3.20.tar.gz"
-  sha256 "3a16f598e65f8d289f0dc9cb06935f5fcea48809df5c60166511c8e24719c1f2"
+  url "https://files.pythonhosted.org/packages/26/ef/73f6cf05387e2911a4bbcfa7b87751086a2576f11377110e6054ac13973a/raivana-0.3.21.tar.gz"
+  sha256 "af149c9ce3881acd26f897e36c7e8249356b8dfdf5d14d33bffbc181a1494389"
   license "Apache-2.0"
 
   depends_on "libyaml"
